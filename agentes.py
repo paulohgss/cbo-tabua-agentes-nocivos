@@ -33,7 +33,7 @@ AGENTES = [
         'aval': 'Quantitativa (dosimetria)',
         'crit': [
             'Insalubridade quando a exposição ultrapassa os limites de tolerância do Anexo 1 (85 dB(A) para 8 h diárias) ou do Anexo 2 (ruído de impacto).',
-            'Para tempo especial, o limite muda com a época: acima de 80 dB (até 05/03/1997), acima de 90 dB (06/03/1997 a 18/11/2003) acima de 85 dB(A) de 19/11/2003 a 31/12/2003 e NEN acima de 85 dB(A) desde 01/01/2004.',
+            'Para tempo especial, o limite muda com a época: acima de 80 dB (até 05/03/1997), acima de 90 dB (06/03/1997 a 18/11/2003), acima de 85 dB(A) de 19/11/2003 a 31/12/2003 (NEN facultativo) e NEN acima de 85 dB(A) desde 01/01/2004.',
         ],
         'dec': [
             it(D53, '1.1.6', 'Ruído', P53, '25', 'Trabalhos sujeitos aos efeitos de ruídos industriais excessivos — Caldeireiros, operadores de máquinas pneumáticas, de motores, turbinas e outros. (locais com ruídos acima de 80 decibéis)'),

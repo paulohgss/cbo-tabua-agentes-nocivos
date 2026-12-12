@@ -10,12 +10,16 @@ Consulta **offline** da Classificação Brasileira de Ocupações (CBO 2002), co
 
 Tudo cabe num único arquivo HTML, que abre no navegador sem internet e sem instalar nada.
 
+**Use online:** https://paulohgss.github.io/cbo-tabua-agentes-nocivos/
+
+![Ficha de ocupação com a categoria profissional, as normas do INSS e a jurisprudência](docs/img/04-categoria-jurisprudencia.png)
+
 > **Aviso importante.** A triagem aponta situações que **merecem investigação**. Ela **não** é enquadramento. A correspondência é feita por palavras dos títulos, sinônimos e atividades da CBO. A exposição efetiva depende de prova (PPP, LTCAT, laudo, perícia) e das regras de cada época. O INSS não aceita o código CBO do CNIS, sozinho, como prova da função (Portaria 991, art. 300, I, c). Confira sempre o texto integral das normas e dos precedentes antes de citá-los. Este projeto não é assessoria jurídica.
 
 ## Como usar
 
-1. Baixe o arquivo [`cbo.html`](cbo.html) (botão *Download raw file* no GitHub) ou clone o repositório.
-2. Abra o arquivo no navegador (Chrome, Edge, Firefox).
+- **Online:** acesse https://paulohgss.github.io/cbo-tabua-agentes-nocivos/
+- **Offline:** baixe o arquivo [`cbo.html`](cbo.html) (botão *Download raw file* no GitHub) ou clone o repositório e abra o arquivo no navegador (Chrome, Edge, Firefox).
 
 Na página você pode:
 
@@ -25,6 +29,15 @@ Na página você pode:
 - ver os **indícios de agentes nocivos** de cada ocupação, com o nível (forte, moderado, fraco) e as atividades que geraram o indício;
 - ver a **categoria profissional** correspondente, as regras do INSS e a jurisprudência de cada item;
 - **imprimir** a ficha de uma ocupação.
+
+### Telas
+
+| | |
+|---|---|
+| ![Início](docs/img/01-inicio.png) Início | ![Busca e ficha](docs/img/02-ocupacao-busca.png) Busca e ficha da ocupação |
+| ![Indícios](docs/img/03-indicios-agentes.png) Indícios de agentes nocivos | ![Ruído](docs/img/05-agente-ruido.png) Página de um agente |
+| ![Categorias](docs/img/06-categorias.png) Categoria profissional | ![Conversão](docs/img/07-conversao.png) Tábua CBO 94 → 2002 |
+| ![Tema escuro](docs/img/08-tema-escuro.png) Tema escuro | ![Celular](docs/img/09-celular.png) Celular |
 
 ## Como regerar o HTML
 
