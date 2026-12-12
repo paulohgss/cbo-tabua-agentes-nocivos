@@ -66,7 +66,8 @@ Mantenha estas premissas:
 - **funciona offline**, num único arquivo, sem CDN nem fontes externas;
 - **escape** de todo texto vindo dos dados (função `esc`);
 - funciona nos temas claro e escuro (`prefers-color-scheme`) e em telas de celular;
-- nada de rastreamento ou analytics.
+- nada de rastreamento ou analytics;
+- as ferramentas WebMCP (`MCP_TOOLS` no `template.html`) devem continuar **somente leitura**, devolver JSON serializável e incluir o aviso de triagem. Se mudar o formato dos dados, atualize as ferramentas também.
 
 ## Fluxo de contribuição
 

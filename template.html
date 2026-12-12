@@ -821,6 +821,155 @@ document.addEventListener('click', e => {
   else fallback();
   function fallback(){ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
 });
+/* ---------- WebMCP: ferramentas de consulta para agentes de IA ----------
+   Especificação: https://webmachinelearning.github.io/webmcp/ (rascunho W3C).
+   Só registra se o navegador oferecer document.modelContext (ou o antigo navigator.modelContext).
+   Todas as ferramentas são somente leitura e usam os dados já carregados nesta página. */
+const AVISO = 'Triagem automática pelo texto da CBO: indício não é enquadramento. A exposição depende de prova (PPP, LTCAT, laudo, perícia) e das regras de cada época. Confira o texto integral das normas e precedentes antes de citar. Não é assessoria jurídica.';
+const SITE = 'https://paulohgss.github.io/cbo-tabua-agentes-nocivos/';
+const codeOf = s => String(s || '').replace(/[\s.\-\/]/g, '').toUpperCase();
+const jurOut = L => (L || []).map(x => ({fonte: x.f, tese: x.x, tipo: KB[x.k], alerta: [D.alerta[x.k], x.al].filter(Boolean).join(' ')}));
+const admOut = L => (L || []).map(x => ({fonte: x.f, texto: x.x}));
+const rulesOut = o => ({normas_inss: admOut(o.adm), jurisprudencia: jurOut(o.jur)});
+const hier = c => { const h = []; for (let p = parent(c); p; p = parent(p)) h.unshift({codigo: p, nivel: LNAME[lvl(p)], titulo: title(p)}); return h; };
+function needOcc(cod){
+  const c = codeOf(cod);
+  if (!D.oc[c]) throw new Error(`Código CBO 2002 de ocupação não encontrado: "${cod}". Use 6 dígitos (ex.: 7152-10) ou busque com buscar_ocupacao.`);
+  return c;
+}
+const MCP_TOOLS = [
+  {
+    name: 'buscar_ocupacao',
+    title: 'Buscar ocupação na CBO 2002',
+    description: 'Busca ocupações da CBO 2002 por código (ex.: 7152-10, 7152) ou por nome/sinônimo, sem distinguir acentos. Devolve código, título e o sinônimo que casou. Para código, também devolve grupos e códigos CBO 94 com esse prefixo.',
+    inputSchema: {type: 'object', properties: {
+      termo: {type: 'string', description: 'Código ou palavras do nome da ocupação'},
+      limite: {type: 'integer', minimum: 1, maximum: 100, default: 20}}, required: ['termo']},
+    run({termo, limite = 20}){
+      const R = search(String(termo || ''), false); const n = Math.min(Math.max(+limite || 20, 1), 100);
+      return {
+        total: R.occ.length,
+        ocupacoes: R.occ.slice(0, n).map(({o, via}) => ({codigo: fmt(o.c), titulo: o.t, ...(via ? {sinonimo: via} : {}), link: SITE + '#c=' + o.c})),
+        grupos: R.grp.slice(0, 10).map(g => ({codigo: g.c, nivel: LNAME[g.l], titulo: g.t})),
+        ...(R.c94.length ? {codigos_cbo94: R.c94.slice(0, 20)} : {})
+      };
+    }
+  },
+  {
+    name: 'obter_ocupacao',
+    title: 'Ficha da ocupação',
+    description: 'Devolve a ficha de uma ocupação da CBO 2002 pelo código de 6 dígitos: hierarquia, sinônimos, atividades do perfil ocupacional (por área de competência) e códigos CBO 94 que convertem para ela.',
+    inputSchema: {type: 'object', properties: {
+      codigo: {type: 'string', description: 'Código CBO 2002 da ocupação (ex.: 7243-15)'},
+      incluir_atividades: {type: 'boolean', default: true}}, required: ['codigo']},
+    run({codigo, incluir_atividades = true}){
+      const c = needOcc(codigo); const P = D.perf[c.slice(0, 4)];
+      const out = {codigo: fmt(c), titulo: D.oc[c], hierarquia: hier(c), sinonimos: D.sin[c] || [], link: SITE + '#c=' + c,
+        cbo94: (by02[c] || []).map(([a, pg]) => ({codigo: a, tabua: pg ? 'público geral' : 'usuário médio (90)'}))};
+      if (incluir_atividades && P){
+        const areas = {};
+        for (const i of occActs(c)){ const a = P.t[i]; (areas[a[0]] = areas[a[0]] || {area: a[0], nome: P.a[a[0]] || '', atividades: []}).atividades.push(a[0] + '.' + a[1] + ' ' + a[2]); }
+        out.perfil = Object.values(areas);
+        out.nota_perfil = 'A CBO descreve as atividades por família ocupacional; algumas podem não se aplicar a esta ocupação específica.';
+      }
+      return out;
+    }
+  },
+  {
+    name: 'converter_cbo94',
+    title: 'Converter CBO 94 para CBO 2002',
+    description: 'Converte um código da CBO 94 (ex.: 8-71.10, X4010) para os códigos da CBO 2002 segundo as tábuas oficiais de conversão (público geral e usuário médio, esta com os residuais terminados em 90). Se receber um código CBO 2002 de 6 dígitos, faz o caminho inverso.',
+    inputSchema: {type: 'object', properties: {codigo: {type: 'string', description: 'Código CBO 94 (ou CBO 2002, para o inverso)'}}, required: ['codigo']},
+    run({codigo}){
+      const c = codeOf(codigo);
+      const tab = pg => pg ? 'público geral' : 'usuário médio (90)';
+      if (by94[c]) return {cbo94: c, destinos: by94[c].map(([b, pg]) => ({codigo: fmt(b), titulo: D.oc[b] || title(b) || '', tabua: tab(pg)})),
+        nota: '“Usuário médio (90)” são linhas que só constam na tábua ampliada; os residuais “outros…” se repartem entre várias ocupações.'};
+      if (by02[c]) return {cbo2002: fmt(c), titulo: D.oc[c], origens_cbo94: by02[c].map(([a, pg]) => ({codigo: a, tabua: tab(pg)}))};
+      const pref = Object.keys(by94).filter(k => k.startsWith(c)).slice(0, 20);
+      throw new Error(`Código não encontrado nas tábuas: "${codigo}".` + (pref.length ? ' Códigos CBO 94 com esse prefixo: ' + pref.join(', ') : ''));
+    }
+  },
+  {
+    name: 'indicios_agentes_nocivos',
+    title: 'Indícios de agentes nocivos',
+    description: 'Triagem de agentes nocivos (ruído, calor, frio, umidade, radiações, vibração, pressão, biológicos, poeiras, hidrocarbonetos, metais, agrotóxicos, químicos, subsolo, eletricidade) para uma ocupação (6 dígitos) ou família (4 dígitos) da CBO 2002. Devolve nível do indício (forte/moderado/fraco), atividades e título que o geraram, base legal (NR-15 e decretos), normas do INSS e jurisprudência com alertas. Indício não é enquadramento.',
+    inputSchema: {type: 'object', properties: {
+      codigo: {type: 'string', description: 'Ocupação (ex.: 7243-15) ou família (ex.: 7243)'},
+      incluir_fracos: {type: 'boolean', default: false, description: 'Incluir indícios fracos (1 atividade)'},
+      incluir_base_legal: {type: 'boolean', default: true},
+      incluir_regras_gerais: {type: 'boolean', default: false, description: 'Incluir regras gerais do INSS e jurisprudência (permanência, EPI/EPC, rol exemplificativo)'}}, required: ['codigo']},
+    run({codigo, incluir_fracos = false, incluir_base_legal = true, incluir_regras_gerais = false}){
+      const c = codeOf(codigo); let list, alvo;
+      if (D.oc[c]){ list = occAgents(c); alvo = {codigo: fmt(c), titulo: D.oc[c], tipo: 'ocupação'}; }
+      else if (D.fam[c]){ list = famAgents(c); alvo = {codigo: c, titulo: D.fam[c], tipo: 'família'}; }
+      else throw new Error(`Código não encontrado: "${codigo}". Use 6 dígitos (ocupação) ou 4 dígitos (família).`);
+      const P = D.perf[c.slice(0, 4)];
+      const vis = list.filter(r => incluir_fracos || r.lvl > 1);
+      return {alvo, aviso: AVISO, ocultos_fracos: list.length - vis.length,
+        criterio: 'forte = título/sinônimo típico ou 3+ atividades; moderado = 2 atividades; fraco = 1 atividade',
+        indicios: vis.map(r => ({agente: r.a.nome, id: r.a.id, grupo: r.a.grupo, nivel: LVN[r.lvl],
+          ...(r.tit ? {titulo_ou_sinonimo: r.tit} : {}),
+          atividades: P ? r.acts.map(i => P.t[i][2]) : [],
+          ...(incluir_base_legal ? {base_legal: {nr15: r.a.nr15, avaliacao: r.a.aval, criterios: r.a.crit,
+            decretos: r.a.dec.map(d => ({decreto: d.d, codigo: d.c, item: d.n, texto: d.x, periodo: d.p, tempo_anos: d.t}))}, ...rulesOut(r.a)} : {})})),
+        ...(incluir_regras_gerais ? {regras_gerais: rulesOut(D.gen)} : {})};
+    }
+  },
+  {
+    name: 'categoria_profissional',
+    title: 'Enquadramento por categoria profissional',
+    description: 'Itens dos Decretos 53.831/64 e 83.080/79 (enquadramento por categoria profissional, até 28/04/1995) que correspondem pelo nome a uma ocupação da CBO 2002, com tempo, normas do INSS (Portaria DIRBEN 991), jurisprudência com alertas, equiparações só jurisprudenciais e a ressalva do art. 303 para auxiliares e ajudantes.',
+    inputSchema: {type: 'object', properties: {
+      codigo: {type: 'string', description: 'Código CBO 2002 da ocupação (ex.: 5173-30)'},
+      incluir_regras_gerais: {type: 'boolean', default: true}}, required: ['codigo']},
+    run({codigo, incluir_regras_gerais = true}){
+      const c = needOcc(codigo);
+      const itens = (D.catm[c] || []).map(([i, via, kind]) => { const k = D.cat[i]; return {
+        decreto: k.d, codigo: k.c, item: k.n, texto: k.x, tempo_anos: k.t,
+        correspondencia: via, ...(via !== D.oc[c] ? {pelo_sinonimo: true} : {}),
+        ...(k.j ? {somente_jurisprudencia: true, alerta: [D.alerta[k.j], k.al].filter(Boolean).join(' ')} : {}),
+        ...(kind === 'a' ? {art_303: AUXNOTE} : kind === 'n' ? {art_303: AUXNOTE2} : {}),
+        ...(k.obs ? {observacao: k.obs} : {}), ...rulesOut(k)}; });
+      return {codigo: fmt(c), titulo: D.oc[c], aviso: AVISO,
+        nota: 'Correspondência pelo nome da ocupação e sinônimos. O INSS exige a função na CTPS de forma literal, não admite analogia e não aceita o código CBO do CNIS sozinho (Portaria DIRBEN 991, arts. 298 § 3º e 300).',
+        itens, ...(incluir_regras_gerais ? {regras_gerais: rulesOut(D.catgen)} : {})};
+    }
+  },
+  {
+    name: 'listar_agentes_nocivos',
+    title: 'Listar agentes nocivos',
+    description: 'Lista os agentes nocivos da triagem com id, grupo, anexo da NR-15 e itens dos decretos previdenciários. Opcionalmente devolve as ocupações com indício forte de um agente.',
+    inputSchema: {type: 'object', properties: {
+      agente: {type: 'string', description: 'id do agente (ex.: ruido, calor, bio) para listar ocupações com indício'},
+      nivel_minimo: {type: 'string', enum: ['forte', 'moderado', 'fraco'], default: 'forte'},
+      limite: {type: 'integer', minimum: 1, maximum: 500, default: 100}}},
+    run({agente, nivel_minimo = 'forte', limite = 100}){
+      if (!agente) return {agentes: D.ag.map(a => ({id: a.id, nome: a.nome, grupo: a.grupo, nr15: a.nr15, decretos: a.dec.map(d => d.d + ' ' + d.c)}))};
+      const a = AGI[agente]; if (!a) throw new Error(`Agente desconhecido: "${agente}". Ids: ${D.ag.map(x => x.id).join(', ')}`);
+      const min = {forte: 3, moderado: 2, fraco: 1}[nivel_minimo] || 3;
+      const occ = [];
+      for (const c of Object.keys(D.oc)){ const r = occAgents(c, a.id)[0]; if (r && r.lvl >= min) occ.push({codigo: fmt(c), titulo: D.oc[c], nivel: LVN[r.lvl]}); }
+      occ.sort((x, y) => (LVN[3] === y.nivel) - (LVN[3] === x.nivel) || x.codigo.localeCompare(y.codigo));
+      return {agente: a.nome, id: a.id, aviso: AVISO, total: occ.length, ocupacoes: occ.slice(0, Math.min(Math.max(+limite || 100, 1), 500))};
+    }
+  },
+];
+(function registerWebMCP(){
+  const mc = document.modelContext || navigator.modelContext;
+  if (!mc || typeof mc.registerTool !== 'function') return;
+  for (const t of MCP_TOOLS){
+    const tool = {name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema,
+      annotations: {readOnlyHint: true},
+      async execute(input){
+        const data = t.run(input || {});
+        return {content: [{type: 'text', text: JSON.stringify(data)}], structuredContent: data};
+      }};
+    try { const p = mc.registerTool(tool); if (p && p.catch) p.catch(e => console.warn('WebMCP', t.name, e)); }
+    catch (e) { console.warn('WebMCP: não registrou', t.name, e); }
+  }
+  window.__CBO_WEBMCP__ = MCP_TOOLS.map(t => t.name);
+})();
 const _pr = [];
 addEventListener('beforeprint', () => document.querySelectorAll('details:not([open])').forEach(d => { d.open = true; _pr.push(d); }));
 addEventListener('afterprint', () => { _pr.splice(0).forEach(d => d.open = false); });

@@ -28,7 +28,8 @@ Na página você pode:
 - **converter** códigos da CBO 94 para a CBO 2002;
 - ver os **indícios de agentes nocivos** de cada ocupação, com o nível (forte, moderado, fraco) e as atividades que geraram o indício;
 - ver a **categoria profissional** correspondente, as regras do INSS e a jurisprudência de cada item;
-- **imprimir** a ficha de uma ocupação.
+- **imprimir** a ficha de uma ocupação;
+- deixar **agentes de IA** consultarem a página por [WebMCP](#ferramentas-para-agentes-de-ia-webmcp).
 
 ### Telas
 
@@ -38,6 +39,27 @@ Na página você pode:
 | ![Indícios](docs/img/03-indicios-agentes.png) Indícios de agentes nocivos | ![Ruído](docs/img/05-agente-ruido.png) Página de um agente |
 | ![Categorias](docs/img/06-categorias.png) Categoria profissional | ![Conversão](docs/img/07-conversao.png) Tábua CBO 94 → 2002 |
 | ![Tema escuro](docs/img/08-tema-escuro.png) Tema escuro | ![Celular](docs/img/09-celular.png) Celular |
+
+## Ferramentas para agentes de IA (WebMCP)
+
+A página registra ferramentas [WebMCP](https://webmachinelearning.github.io/webmcp/). Com elas, um agente de IA no navegador consulta a CBO diretamente, sem raspar a tela. Todas são **somente leitura**, usam os dados já carregados na página e devolvem JSON com o aviso de que triagem não é enquadramento.
+
+| Ferramenta | O que faz |
+|---|---|
+| `buscar_ocupacao` | Busca por código ou nome/sinônimo |
+| `obter_ocupacao` | Devolve a ficha: hierarquia, sinônimos, atividades do perfil e códigos CBO 94 de origem |
+| `converter_cbo94` | Converte CBO 94 → CBO 2002 (ou o inverso, se receber 6 dígitos) |
+| `indicios_agentes_nocivos` | Devolve a triagem de agentes da ocupação ou família, com base legal, normas do INSS e jurisprudência |
+| `categoria_profissional` | Devolve os itens dos decretos (até 28/04/1995), os alertas e a ressalva do art. 303 |
+| `listar_agentes_nocivos` | Lista os agentes ou as ocupações com indício de um agente |
+
+**Para testar no Chrome:**
+
+1. Ative `chrome://flags/#enable-webmcp-testing` e reinicie o navegador.
+2. Abra https://paulohgss.github.io/cbo-tabua-agentes-nocivos/ (a API exige página segura, https).
+3. Use um agente ou extensão compatível com WebMCP.
+
+O WebMCP é um padrão **experimental**, ainda em rascunho no W3C. A página procura a API primeiro em `document.modelContext` e depois em `navigator.modelContext`. Em navegadores sem suporte, nada é registrado e a página funciona normalmente.
 
 ## Como regerar o HTML
 
