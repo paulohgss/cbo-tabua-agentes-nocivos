@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBO 2002 — Consulta e Conversão CBO 94</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --ink:#1b1f24; --muted:#5d6670; --line:#e2e5ea; --soft:#eef1f5;
+  --acc:#1f5fbf; --acc-soft:#e6eefb; --hl:#fff1a8; --warn:#9a5b00; --warn-soft:#fff4e0; --ok:#1d7a46; --ok-soft:#e3f4ea;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14171b; --panel:#1c2026; --ink:#e6e9ed; --muted:#9aa3ad; --line:#2d333b; --soft:#242a31;
+  --acc:#7fb0ff; --acc-soft:#22324a; --hl:#5c4d00; --warn:#f0b65a; --warn-soft:#3a2c12; --ok:#6fd39b; --ok-soft:#173326;
+}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+a{color:var(--acc);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;white-space:nowrap}
+header h1 small{font-weight:400;color:var(--muted)}
+.search{flex:1;min-width:260px;display:flex;gap:10px;align-items:center}
+.search input[type=search]{flex:1;font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.search input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.search label{color:var(--muted);font-size:13px;white-space:nowrap;cursor:pointer}
+nav.tabs{display:flex;gap:4px}
+nav.tabs a{padding:6px 12px;border-radius:6px;color:var(--muted);font-weight:500}
+nav.tabs a.on{background:var(--acc-soft);color:var(--acc)}
+nav.tabs a:hover{text-decoration:none;color:var(--ink)}
+.wrap{flex:1;display:flex;min-height:0}
+aside{width:400px;min-width:300px;border-right:1px solid var(--line);background:var(--panel);overflow:auto}
+main{flex:1;overflow:auto;padding:20px 28px 60px}
+.mainin{max-width:1000px}
+/* sidebar */
+.sec{padding:8px 14px 4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line)}
+.res{display:block;padding:7px 14px;border-bottom:1px solid var(--soft);color:var(--ink)}
+.res:hover,.res.sel{background:var(--acc-soft);text-decoration:none}
+.res .sub{display:block;color:var(--muted);font-size:12.5px}
+.code{font-family:var(--mono);font-size:12.5px;background:var(--soft);border-radius:4px;padding:1px 5px;margin-right:6px;white-space:nowrap;color:var(--ink)}
+.empty{padding:16px 14px;color:var(--muted)}
+.more{padding:8px 14px;color:var(--muted);font-size:12.5px}
+mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
+/* tree */
+.tree{padding:6px 0}
+.tn{display:flex;align-items:flex-start;gap:2px;padding:3px 8px 3px 0;color:var(--ink);cursor:pointer;font-size:13px}
+.tn:hover{background:var(--soft)}
+.tn.sel{background:var(--acc-soft)}
+.tn .tg{width:18px;flex:none;text-align:center;color:var(--muted);user-select:none}
+.tn .tt{flex:1}
+.tn .ct{color:var(--muted);font-size:11.5px;margin-left:6px}
+.up{text-transform:none}
+/* detail */
+.crumb{font-size:12.5px;color:var(--muted);margin-bottom:8px;line-height:1.8}
+.crumb a{color:var(--muted)}
+.crumb a:hover{color:var(--acc)}
+.crumb .s{margin:0 5px;opacity:.6}
+h2{font-size:22px;margin:0 0 4px;line-height:1.3}
+.lvl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
+.bigcode{font-family:var(--mono);font-size:18px;font-weight:600}
+.toolbar{display:flex;gap:8px;margin:10px 0 18px;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:16px}
+.card h3{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .n{color:var(--muted);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--soft);border-radius:14px;padding:2px 10px;font-size:13px}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:5px 0;border-bottom:1px solid var(--soft)}
+.list li:last-child{border-bottom:0}
+.list li.cur{font-weight:600}
+.tag{font-size:11px;border-radius:4px;padding:1px 6px;font-weight:600;white-space:nowrap}
+.tag.pg{background:var(--ok-soft);color:var(--ok)}
+.tag.um{background:var(--warn-soft);color:var(--warn)}
+.tag.na{background:var(--soft);color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted)}
+.warnbox{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+/* perfil */
+.pfbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.pfbar input{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:240px}
+.pfbar label{font-size:13px;color:var(--muted);cursor:pointer}
+details.area{border-top:1px solid var(--soft)}
+details.area summary{cursor:pointer;padding:8px 0;font-weight:600;font-size:13px;list-style:none;display:flex;gap:8px;align-items:baseline}
+details.area summary::-webkit-details-marker{display:none}
+details.area summary::before{content:"▸";color:var(--muted);width:12px;flex:none}
+details.area[open] summary::before{content:"▾"}
+details.area summary .sg{font-family:var(--mono);color:var(--acc)}
+details.area summary .n{color:var(--muted);font-weight:400}
+.acts{margin:0 0 10px 20px;padding:0;list-style:none}
+.acts li{padding:2px 0;display:flex;gap:8px}
+.acts li .ac{font-family:var(--mono);color:var(--muted);font-size:12px;min-width:38px;flex:none;padding-top:1px}
+.acts li.off{opacity:.45}
+.acts li.off::after{content:"(outra ocupação da família)";font-size:11px;color:var(--muted);margin-left:4px;white-space:nowrap}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;position:sticky;top:-20px;background:var(--bg)}
+td.c{font-family:var(--mono);white-space:nowrap}
+tr.grp td{border-top:2px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-size:20px}
+.stat span{color:var(--muted);font-size:12.5px}
+.ggs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.gg{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink);display:block}
+.gg:hover{border-color:var(--acc);text-decoration:none}
+.gg .bigcode{color:var(--acc)}
+.gg div{font-size:13px;margin-top:2px}
+.gg span{font-size:12px;color:var(--muted)}
+kbd{font-family:var(--mono);font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.lv{font-size:11px;border-radius:4px;padding:1px 7px;font-weight:700;white-space:nowrap;display:inline-block;min-width:66px;text-align:center}
+.lv3{background:#fde2e1;color:#a4231b}.lv2{background:var(--warn-soft);color:var(--warn)}.lv1{background:var(--soft);color:var(--muted)}
+@media (prefers-color-scheme:dark){.lv3{background:#4a1f1c;color:#ff9b90}}
+.atag{font-size:10.5px;background:var(--acc-soft);color:var(--acc);border-radius:3px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.agrow{border-top:1px solid var(--soft);padding:8px 0}
+.agrow>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.agrow>summary::-webkit-details-marker{display:none}
+.agrow .ev{color:var(--muted);font-size:12.5px;flex-basis:100%;padding-left:76px}
+.agbody{padding:8px 0 4px 76px;font-size:13px}
+.agbody ul{margin:4px 0 8px 18px;padding:0}
+.disc{background:var(--acc-soft);border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:10px}
+.agchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.agchips a{border:1px solid var(--line);border-radius:16px;padding:3px 11px;font-size:13px;color:var(--ink);background:var(--panel)}
+.agchips a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.agchips a:hover{text-decoration:none;border-color:var(--acc)}
+.agchips .g{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;align-self:center;margin-left:6px}
+h4.sx{margin:14px 0 4px;font-size:13px}
+.ax,.jx{margin:6px 0;padding:6px 10px;border-radius:6px;font-size:13px;border-left:3px solid var(--acc);background:var(--soft)}
+.jx{border-left-color:var(--warn);background:var(--warn-soft)}
+.jx.k-res{border-left-color:#a4231b}.jx.k-vin{border-left-color:#2e7d32;background:var(--soft)}.jx.k-con{border-left-color:#6b5b95}
+.bdg{font-size:10.5px;font-weight:700;border-radius:3px;padding:1px 6px;margin-right:6px;text-transform:uppercase;letter-spacing:.03em;color:#fff;white-space:nowrap}
+.bdg.k-adm{background:#1f5fbf}.bdg.k-amp{background:#8a5200}.bdg.k-res{background:#a4231b}.bdg.k-vin{background:#2e7d32}.bdg.k-con{background:#6b5b95}.bdg.k-aux{background:#4a6fa5}
+.tw{overflow-x:auto}
+@media (prefers-color-scheme:dark){.agchips a.on{background:#1f5fbf;border-color:#1f5fbf}}
+.al{font-size:12px;margin-top:3px;color:var(--warn)}
+details.rx>summary{cursor:pointer;font-size:12.5px;color:var(--acc);margin-top:4px}
+tr.jrow td{background:var(--warn-soft)}
+blockquote.lx{margin:6px 0;padding:6px 10px;border-left:3px solid var(--line);color:var(--ink);font-size:13px;background:var(--bg)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:820px){
+  .wrap{flex-direction:column}
+  aside{width:auto;max-height:42vh;border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:16px}
+  .agbody,.agrow .ev{padding-left:0!important}
+}
+@media print{
+  header,aside,.toolbar,.pfbar,nav{display:none!important}
+  body{display:block;background:#fff;color:#000}
+  .wrap{display:block} main{overflow:visible;padding:0}
+  .card{border:0;padding:0;break-inside:avoid-page}
+  details::details-content{content-visibility:visible;display:contents}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>CBO 2002 <small>· Classificação Brasileira de Ocupações</small></h1>
+  <div class="search">
+    <input type="search" id="q" placeholder="Buscar por código (7152-05, 7152, X4010) ou nome, sinônimo…" autocomplete="off" autofocus>
+    <label title="Pesquisa também no texto das atividades do perfil ocupacional"><input type="checkbox" id="qat"> nas atividades</label>
+  </div>
+  <nav class="tabs">
+    <a href="#" id="tab-home">Início</a>
+    <a href="#v=ag" id="tab-ag">Agentes nocivos</a>
+    <a href="#v=conv" id="tab-conv">Tábua CBO 94 → 2002</a>
+  </nav>
+</header>
+<div class="wrap">
+  <aside id="side"></aside>
+  <main><div class="mainin" id="main"></div></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const D = /*__DATA__*/null;
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const MARKS = /[̀-ͯ]/g;
+const norm = s => s.normalize('NFD').replace(MARKS, '').toLowerCase();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = c => c.length === 6 ? c.slice(0,4) + '-' + c.slice(4) : c;
+const nf = n => n.toLocaleString('pt-BR');
+const LEVEL = {1:'gg', 2:'sgp', 3:'sg', 4:'fam', 6:'oc'};
+const LNAME = {gg:'Grande Grupo', sgp:'Subgrupo Principal', sg:'Subgrupo', fam:'Família', oc:'Ocupação'};
+const PLEN = {2:1, 3:2, 4:3, 6:4};
+const lvl = c => LEVEL[c.length];
+const title = c => { const l = lvl(c); return l && D[l][c]; };
+const parent = c => PLEN[c.length] ? c.slice(0, PLEN[c.length]) : null;
+
+// destaque de termos ignorando acentos
+function hl(text, toks){
+  if (!toks || !toks.length) return esc(text);
+  let n = '', map = [];
+  for (let i = 0; i < text.length; i++){
+    const c = text[i].normalize('NFD').replace(MARKS,'').toLowerCase();
+    for (let k = 0; k < c.length; k++){ n += c[k]; map.push(i); }
+  }
+  const mark = new Uint8Array(text.length);
+  for (const t of toks){
+    if (!t) continue;
+    let p = 0;
+    while ((p = n.indexOf(t, p)) !== -1){
+      for (let k = p; k < p + t.length; k++) mark[map[k]] = 1;
+      p += t.length;
+    }
+  }
+  let out = '', on = false;
+  for (let i = 0; i < text.length; i++){
+    if (mark[i] && !on){ out += '<mark>'; on = true; }
+    if (!mark[i] && on){ out += '</mark>'; on = false; }
+    out += esc(text[i]);
+  }
+  return out + (on ? '</mark>' : '');
+}
+
+/* ---------- índices ---------- */
+const kids = {}; const nOcc = {};
+for (const l of ['sgp','sg','fam','oc']){
+  for (const c of Object.keys(D[l])){
+    const p = parent(c); (kids[p] = kids[p] || []).push(c);
+  }
+}
+for (const c of Object.keys(D.oc)){
+  for (let p = parent(c); p; p = parent(p)) nOcc[p] = (nOcc[p] || 0) + 1;
+}
+const by94 = {}, by02 = {};
+for (const [a, b, pg] of D.conv){
+  (by94[a] = by94[a] || []).push([b, pg]);
+  (by02[b] = by02[b] || []).push([a, pg]);
+}
+const OCC = Object.keys(D.oc).map(c => ({
+  c, t: D.oc[c], n: norm(D.oc[c]),
+  s: (D.sin[c] || []).map(s => [s, norm(s)])
+}));
+const GRP = [];
+for (const l of ['gg','sgp','sg','fam']) for (const c of Object.keys(D[l])) GRP.push({c, l, t: D[l][c], n: norm(D[l][c])});
+let ACT = null; // índice de atividades, construído sob demanda
+function actIndex(){
+  if (ACT) return ACT;
+  ACT = [];
+  for (const f of Object.keys(D.perf)){
+    const P = D.perf[f];
+    P.t.forEach((a, i) => ACT.push({f, i, a, n: norm(a[2])}));
+  }
+  return ACT;
+}
+function occActs(c){ // índices das atividades desta ocupação
+  const P = D.perf[c.slice(0,4)]; if (!P) return [];
+  return D.occAt[c] || P.t.map((_, i) => i);
+}
+
+/* ---------- estado / rotas ---------- */
+let S = {};
+function readHash(){
+  const p = new URLSearchParams(location.hash.slice(1));
+  return {c: p.get('c') || '', c94: p.get('c94') || '', v: p.get('v') || '', q: p.get('q') || '', at: p.get('at') === '1', f: p.get('f') || '', a: p.get('a') || ''};
+}
+function go(o, replace){
+  const n = Object.assign({}, S, o);
+  const p = new URLSearchParams();
+  for (const k of ['v','a','c','c94','f']) if (n[k]) p.set(k, n[k]);
+  if (n.q) p.set('q', n.q);
+  if (n.at) p.set('at', '1');
+  const h = '#' + p.toString();
+  if (replace) history.replaceState(null, '', h); else location.hash = h;
+  if (replace) route();
+}
+function link(o){
+  const n = Object.assign({q: S.q, at: S.at}, o);
+  const p = new URLSearchParams();
+  for (const k of ['v','a','c','c94','f']) if (n[k]) p.set(k, n[k]);
+  if (n.q) p.set('q', n.q);
+  if (n.at) p.set('at', '1');
+  return '#' + p.toString();
+}
+window.addEventListener('hashchange', route);
+
+let lastSide = null, lastMain = null;
+function route(){
+  S = readHash();
+  const qi = $('#q');
+  if (document.activeElement !== qi || qi.value.trim() !== S.q) qi.value = S.q;
+  $('#qat').checked = S.at;
+  $('#tab-home').classList.toggle('on', !S.v && !S.c && !S.c94);
+  $('#tab-conv').classList.toggle('on', S.v === 'conv');
+  $('#tab-ag').classList.toggle('on', S.v === 'ag' || S.v === 'cat');
+  const sideKey = S.q + '|' + S.at;
+  if (sideKey !== lastSide){ renderSide(); lastSide = sideKey; }
+  else markSel();
+  const mainKey = [S.v, S.a, S.c, S.c94, S.f].join('|');
+  if (mainKey === lastMain) return;
+  lastMain = mainKey;
+  if (S.v === 'conv') renderConv();
+  else if (S.v === 'ag') renderAg(S.a);
+  else if (S.v === 'cat') renderCat();
+  else if (S.c94) render94(S.c94);
+  else if (S.c && title(S.c)) renderNode(S.c);
+  else renderHome();
+  $('main').scrollTop = 0;
+}
+
+/* ---------- busca ---------- */
+function search(q, withAct){
+  const R = {occ: [], grp: [], c94: [], act: [], toks: []};
+  const raw = q.trim(); if (!raw) return R;
+  const code = raw.replace(/[\s.\-\/]/g, '').toUpperCase();
+  if (/^[0-9X]\d{0,5}$/.test(code)){
+    // busca por código
+    R.code = true;
+    if (/^\d+$/.test(code)){
+      R.grp = GRP.filter(g => g.c.startsWith(code)).slice(0, 200).map(g => ({...g, sc: 0}));
+      R.occ = OCC.filter(o => o.c.startsWith(code)).map(o => ({o}));
+    }
+    R.c94 = Object.keys(by94).filter(k => k.startsWith(code)).sort();
+    return R;
+  }
+  const toks = norm(raw).split(/\s+/).filter(Boolean); R.toks = toks;
+  const all = n => toks.every(t => n.includes(t));
+  const phrase = toks.join(' ');
+  for (const o of OCC){
+    let sc = 0, via = null;
+    if (all(o.n)){
+      sc = o.n === phrase ? 100 : o.n.startsWith(phrase) ? 80 : (' ' + o.n).includes(' ' + toks[0]) ? 60 : 50;
+    }
+    for (const [s, sn] of o.s){
+      if (all(sn)){
+        const ss = sn === phrase ? 90 : sn.startsWith(phrase) ? 70 : 40;
+        if (ss > sc){ sc = ss; via = s; } else if (!via && sc < 50) via = s;
+      }
+    }
+    if (sc) R.occ.push({o, sc, via});
+  }
+  R.occ.sort((a, b) => b.sc - a.sc || a.o.t.localeCompare(b.o.t, 'pt'));
+  R.grp = GRP.filter(g => all(g.n)).map(g => ({...g, sc: g.n.startsWith(phrase) ? 1 : 0}))
+            .sort((a, b) => b.sc - a.sc || a.c.length - b.c.length || a.c.localeCompare(b.c));
+  if (withAct) R.act = actIndex().filter(a => all(a.n));
+  return R;
+}
+
+function renderSide(){
+  const side = $('#side');
+  if (!S.q.trim()){ side.innerHTML = '<div class="sec">Estrutura da CBO 2002</div><div class="tree" id="tree"></div>'; renderTree(); return; }
+  const R = search(S.q, S.at);
+  const toks = R.toks;
+  let h = '';
+  const LIM = 300;
+  if (R.c94.length){
+    h += `<div class="sec">Códigos CBO 94 (${R.c94.length})</div>`;
+    for (const k of R.c94.slice(0, LIM)){
+      const m = by94[k];
+      h += `<a class="res" data-k="c94:${k}" href="${link({c94: k})}"><span class="code">${esc(k)}</span>→ ${m.map(x => fmt(x[0])).slice(0,4).join(', ')}${m.length > 4 ? '…' : ''}
+            <span class="sub">${m.length === 1 ? esc(D.oc[m[0][0]] || 'código não consta na estrutura atual') : m.length + ' ocupações CBO 2002'}</span></a>`;
+    }
+  }
+  if (R.occ.length){
+    h += `<div class="sec">Ocupações (${nf(R.occ.length)})</div>`;
+    for (const r of R.occ.slice(0, LIM)){
+      const o = r.o;
+      h += `<a class="res" data-k="c:${o.c}" href="${link({c: o.c, c94: '', v: '', f: ''})}"><span class="code">${fmt(o.c)}</span>${hl(o.t, toks)}
+            <span class="sub">${r.via ? 'sinônimo: ' + hl(r.via, toks) : esc(D.fam[o.c.slice(0,4)] || '')}</span></a>`;
+    }
+    if (R.occ.length > LIM) h += `<div class="more">+ ${nf(R.occ.length - LIM)} resultados — refine a busca</div>`;
+  }
+  if (R.grp.length){
+    h += `<div class="sec">Famílias e grupos (${R.grp.length})</div>`;
+    for (const g of R.grp.slice(0, LIM)){
+      h += `<a class="res" data-k="c:${g.c}" href="${link({c: g.c, c94: '', v: '', f: ''})}"><span class="code">${g.c}</span>${hl(g.t, toks)}
+            <span class="sub">${LNAME[g.l]} · ${nf(nOcc[g.c] || 0)} ocupações</span></a>`;
+    }
+  }
+  if (S.at && !R.code){
+    h += `<div class="sec">Atividades (${nf(R.act.length)})</div>`;
+    for (const a of R.act.slice(0, LIM)){
+      h += `<a class="res" data-k="c:${a.f}" href="${link({c: a.f, c94: '', v: '', f: S.q})}">${hl(a.a[2], toks)}
+            <span class="sub"><span class="code">${a.f}</span>${esc(D.fam[a.f] || '')} · área ${esc(a.a[0])}</span></a>`;
+    }
+    if (R.act.length > LIM) h += `<div class="more">+ ${nf(R.act.length - LIM)} atividades — refine a busca</div>`;
+  }
+  if (!h) h = `<div class="empty">Nenhum resultado para “${esc(S.q)}”.${S.at ? '' : '<br>Experimente marcar “nas atividades”.'}</div>`;
+  side.innerHTML = h;
+  markSel();
+}
+function markSel(){
+  const key = S.c94 ? 'c94:' + S.c94 : S.c ? 'c:' + S.c : '';
+  document.querySelectorAll('#side .res').forEach(e => e.classList.toggle('sel', e.dataset.k === key));
+  document.querySelectorAll('#tree .tn').forEach(e => e.classList.toggle('sel', e.dataset.c === S.c));
+  if (!S.q.trim() && S.c) expandTo(S.c);
+}
+
+/* ---------- árvore ---------- */
+const opened = new Set();
+function renderTree(){
+  const t = $('#tree'); if (!t) return;
+  let h = '';
+  const walk = (codes, depth) => {
+    for (const c of codes){
+      const ks = kids[c] || [];
+      const isOpen = opened.has(c);
+      h += `<div class="tn${c === S.c ? ' sel' : ''}" data-c="${c}" style="padding-left:${depth * 14 + 4}px">
+        <span class="tg" data-t="${c}">${ks.length ? (isOpen ? '▾' : '▸') : '·'}</span>
+        <span class="tt"><span class="code">${fmt(c)}</span>${esc(title(c))}${ks.length ? `<span class="ct">${nOcc[c]}</span>` : ''}</span></div>`;
+      if (isOpen) walk(ks, depth + 1);
+    }
+  };
+  walk(Object.keys(D.gg), 0);
+  t.innerHTML = h;
+}
+function expandTo(c){
+  let changed = false;
+  for (let p = parent(c); p; p = parent(p)) if (!opened.has(p)){ opened.add(p); changed = true; }
+  if (kids[c] && c.length < 4 && !opened.has(c)){ opened.add(c); changed = true; }
+  if (changed) renderTree();
+  const el = document.querySelector(`#tree .tn[data-c="${c}"]`);
+  if (el){ const r = el.getBoundingClientRect(), s = $('#side').getBoundingClientRect();
+    if (r.top < s.top || r.bottom > s.bottom) el.scrollIntoView({block: 'center'}); }
+}
+$('#side').addEventListener('click', e => {
+  const tg = e.target.closest('.tg');
+  const tn = e.target.closest('.tn');
+  if (tg && kids[tg.dataset.t]){
+    const c = tg.dataset.t; opened.has(c) ? opened.delete(c) : opened.add(c); renderTree(); return;
+  }
+  if (tn){ const c = tn.dataset.c; if (kids[c] && !opened.has(c)){ opened.add(c); renderTree(); } go({c, c94: '', v: '', a: '', f: ''}); }
+});
+
+/* ---------- páginas ---------- */
+function crumb(c){
+  const ch = [];
+  for (let p = parent(c); p; p = parent(p)) ch.unshift(p);
+  return `<div class="crumb"><a href="${link({})}">CBO 2002</a>` +
+    ch.map(p => `<span class="s">›</span><a href="${link({c: p})}" title="${LNAME[lvl(p)]}">${fmt(p)} ${esc(title(p))}</a>`).join('') + '</div>';
+}
+function head(c){
+  const l = lvl(c);
+  return crumb(c) + `<div class="lvl">${LNAME[l]}</div>
+    <h2><span class="bigcode">${fmt(c)}</span> · ${esc(title(c))}</h2>
+    <div class="toolbar">
+      <button data-copy="CBO ${fmt(c)} – ${esc(title(c))}">Copiar “CBO ${fmt(c)} – …”</button>
+      <button data-copy="${fmt(c)}">Copiar código</button>
+      <button onclick="window.print()">Imprimir ficha</button>
+    </div>`;
+}
+function convCard(codes, label){
+  const rows = [];
+  for (const c of codes) for (const [a, pg] of (by02[c] || [])) rows.push([a, c, pg]);
+  if (!rows.length) return `<div class="card"><h3>Correspondência CBO 94</h3><div class="note">Nenhum código CBO 94 aponta para ${label} nas tábuas de conversão.</div></div>`;
+  rows.sort((x, y) => x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]));
+  const multi = codes.length > 1;
+  return `<div class="card"><h3>Correspondência CBO 94 → CBO 2002 <span class="n">(${rows.length})</span></h3>
+    <table><thead><tr><th>CBO 94</th>${multi ? '<th>CBO 2002</th>' : ''}<th>Tábua</th><th>Outros destinos do código CBO 94</th></tr></thead><tbody>
+    ${rows.map(([a, c, pg]) => {
+      const other = by94[a].filter(x => x[0] !== c);
+      return `<tr><td class="c"><a href="${link({c94: a, c: ''})}">${esc(a)}</a></td>${multi ? `<td class="c"><a href="${link({c})}">${fmt(c)}</a></td>` : ''}
+        <td>${pg ? '<span class="tag pg">Público geral</span>' : '<span class="tag um">Usuário médio (90)</span>'}</td>
+        <td class="note">${other.length ? other.map(x => `<a href="${link({c: x[0]})}">${fmt(x[0])}</a>`).join(', ') : '—'}</td></tr>`;
+    }).join('')}</tbody></table>
+    <p class="note" style="margin:10px 0 0">“Público geral” = tábua oficial de conversão. “Usuário médio (90)” = linhas que só constam na tábua ampliada, com os códigos residuais da CBO 94 terminados em 90 (“outros…”), que se repartem entre várias ocupações.</p></div>`;
+}
+function perfCard(fam, occ){
+  const P = D.perf[fam];
+  if (!P) return `<div class="card"><h3>Perfil ocupacional</h3><div class="note">Sem perfil ocupacional cadastrado.</div></div>`;
+  const mine = occ ? new Set(occActs(occ)) : null;
+  const partial = occ && mine.size < P.t.length;
+  const filt = S.f || '';
+  return `<div class="card" id="perf"><h3>Perfil ocupacional (atividades) <span class="n">${occ ? mine.size : P.t.length} atividades${partial ? ' desta ocupação · ' + P.t.length + ' na família' : ''}</span></h3>
+    <div class="pfbar"><input type="search" id="pff" placeholder="Filtrar atividades…" value="${esc(filt)}">
+      ${partial ? '<label><input type="checkbox" id="pfall"> mostrar também as de outras ocupações da família</label>' : ''}
+      <button id="pfx">Expandir tudo</button><button id="pfc">Recolher tudo</button></div>
+    <div id="pfbody"></div>
+    <p class="note" style="margin:8px 0 0">A descrição de atividades da CBO é elaborada por família ocupacional; as letras identificam as Grandes Áreas de Competência (GAC). “Z” reúne as competências pessoais.</p></div>`;
+}
+function drawPerf(fam, occ){
+  const P = D.perf[fam]; const body = $('#pfbody'); if (!P || !body) return;
+  const mine = occ ? new Set(occActs(occ)) : null;
+  const showAll = !mine || ($('#pfall') && $('#pfall').checked);
+  const ft = norm($('#pff').value.trim()).split(/\s+/).filter(Boolean);
+  const groups = {}; const tags = actTags(fam);
+  P.t.forEach((a, i) => {
+    const off = mine && !mine.has(i);
+    if (off && !showAll) return;
+    if (ft.length){ const n = norm(a[2]); if (!ft.every(t => n.includes(t))) return; }
+    (groups[a[0]] = groups[a[0]] || []).push([a, off, tags[i]]);
+  });
+  const keys = Object.keys(groups);
+  if (!keys.length){ body.innerHTML = '<div class="note">Nenhuma atividade corresponde ao filtro.</div>'; return; }
+  body.innerHTML = keys.map(sg => `<details class="area"${ft.length || keys.length <= 6 ? ' open' : ''}><summary><span class="sg">${esc(sg)}</span>${esc(P.a[sg] || '')}<span class="n">${groups[sg].length}</span></summary>
+    <ul class="acts">${groups[sg].map(([a, off, tg]) => `<li${off ? ' class="off"' : ''}><span class="ac">${esc(sg)}.${esc(a[1])}</span><span>${hl(a[2], ft)}${tg ? tg.map(id => ` <a class="atag" href="${link({v: 'ag', a: id, c: ''})}" title="Indício: ${esc(AGI[id].nome)}">${esc(AGI[id].nome)}</a>`).join('') : ''}</span></li>`).join('')}</ul></details>`).join('');
+}
+function wirePerf(fam, occ){
+  if (!$('#pff')) return;
+  drawPerf(fam, occ);
+  let t; $('#pff').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => drawPerf(fam, occ), 120); });
+  $('#pfall') && $('#pfall').addEventListener('change', () => drawPerf(fam, occ));
+  $('#pfx').onclick = () => document.querySelectorAll('#pfbody details').forEach(d => d.open = true);
+  $('#pfc').onclick = () => document.querySelectorAll('#pfbody details').forEach(d => d.open = false);
+}
+
+function renderNode(c){
+  const l = lvl(c); const M = $('#main');
+  let h = head(c);
+  if (l === 'oc'){
+    const f = c.slice(0, 4);
+    const sins = D.sin[c] || [];
+    h += `<div class="card"><h3>Sinônimos <span class="n">(${sins.length})</span></h3>${sins.length ? '<div class="chips">' + sins.map(s => `<span class="chip">${esc(s)}</span>`).join('') + '</div>' : '<div class="note">Nenhum sinônimo cadastrado.</div>'}</div>`;
+    h += `<div class="card"><h3>Ocupações da família <a href="${link({c: f})}">${f} · ${esc(D.fam[f])}</a></h3><ul class="list">` +
+      kids[f].map(o => `<li${o === c ? ' class="cur"' : ''}><span class="code">${fmt(o)}</span>${o === c ? esc(D.oc[o]) : `<a href="${link({c: o})}">${esc(D.oc[o])}</a>`}</li>`).join('') + '</ul></div>';
+    h += convCard([c], 'esta ocupação');
+    h += agCard(occAgents(c), 'esta ocupação');
+    h += catCard(c);
+    h += perfCard(f, c);
+    M.innerHTML = h; wirePerf(f, c); wireAg();
+  } else if (l === 'fam'){
+    h += `<div class="card"><h3>Ocupações <span class="n">(${kids[c].length})</span></h3><ul class="list">` +
+      kids[c].map(o => { const n = (D.sin[o] || []).length; return `<li><span class="code">${fmt(o)}</span><a href="${link({c: o})}">${esc(D.oc[o])}</a>${n ? ` <span class="note">· ${n} sinônimo${n > 1 ? 's' : ''}</span>` : ''}</li>`; }).join('') + '</ul></div>';
+    h += convCard(kids[c], 'as ocupações desta família');
+    h += agCard(famAgents(c), 'esta família');
+    h += perfCard(c, null);
+    M.innerHTML = h; wirePerf(c, null); wireAg();
+  } else {
+    const ks = kids[c] || [];
+    const cl = LNAME[lvl(ks[0])] || '';
+    h += `<div class="card"><h3>${cl === 'Família' ? 'Famílias' : cl === 'Subgrupo' ? 'Subgrupos' : 'Subgrupos principais'} <span class="n">(${ks.length}) · ${nf(nOcc[c])} ocupações</span></h3><ul class="list">` +
+      ks.map(k => `<li><span class="code">${fmt(k)}</span><a href="${link({c: k})}">${esc(title(k))}</a> <span class="note">· ${nf(nOcc[k] || 0)} ocupações</span></li>`).join('') + '</ul></div>';
+    M.innerHTML = h;
+  }
+}
+
+function render94(k){
+  const m = by94[k]; const M = $('#main');
+  if (!m){ M.innerHTML = `<div class="lvl">CBO 94</div><h2>${esc(k)}</h2><div class="warnbox">Código não encontrado nas tábuas de conversão.</div>`; return; }
+  const pg = m.filter(x => x[1]).length;
+  M.innerHTML = `<div class="crumb"><a href="${link({v: 'conv', c94: ''})}">Tábua CBO 94 → 2002</a></div>
+    <div class="lvl">Código CBO 94</div><h2><span class="bigcode">${esc(k)}</span></h2>
+    <div class="toolbar"><button data-copy="${esc(k)}">Copiar código</button></div>
+    ${/90$/.test(k) ? '<div class="warnbox">Código residual (terminado em 90: “outros…” da CBO 94). Na tábua ampliada (usuário médio) ele se reparte entre várias ocupações da CBO 2002; a escolha depende da atividade efetivamente exercida.</div>' : ''}
+    <div class="card"><h3>Corresponde na CBO 2002 a <span class="n">${m.length} ocupação${m.length > 1 ? 'ões' : ''}${pg !== m.length ? ` · ${pg} na tábua público geral` : ''}</span></h3>
+    <table><thead><tr><th>CBO 2002</th><th>Ocupação</th><th>Família</th><th>Tábua</th></tr></thead><tbody>
+    ${m.map(([c, p]) => `<tr><td class="c">${D.oc[c] ? `<a href="${link({c, c94: ''})}">${fmt(c)}</a>` : fmt(c)}</td>
+      <td>${D.oc[c] ? esc(D.oc[c]) : '<span class="tag na">não consta na estrutura atual</span>'}</td>
+      <td class="note">${D.fam[c.slice(0,4)] ? `<a href="${link({c: c.slice(0,4), c94: ''})}">${c.slice(0,4)}</a> ${esc(D.fam[c.slice(0,4)])}` : ''}</td>
+      <td>${p ? '<span class="tag pg">Público geral</span>' : '<span class="tag um">Usuário médio (90)</span>'}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="note">Os arquivos de conversão trazem apenas os códigos da CBO 94 (sem os títulos daquela edição).</p>`;
+}
+
+function renderConv(){
+  const M = $('#main');
+  const nPG = D.conv.filter(x => x[2]).length;
+  const k94 = Object.keys(by94).length;
+  M.innerHTML = `<div class="lvl">Tábua de conversão</div><h2>CBO 94 → CBO 2002</h2>
+    <p class="note">${nf(D.conv.length)} correspondências entre ${nf(k94)} códigos CBO 94 e ${nf(Object.keys(by02).length)} ocupações CBO 2002.
+     ${nf(nPG)} constam na tábua “público geral” (TABUA-CONVERSAO-CBO); as demais ${nf(D.conv.length - nPG)} só na tábua “usuário médio” (com os códigos residuais terminados em 90).</p>
+    <div class="pfbar" style="margin:12px 0">
+      <input type="search" id="cvq" placeholder="Filtrar por código CBO 94, código CBO 2002 ou título…">
+      <label><input type="checkbox" id="cv90" checked> incluir tábua usuário médio (códigos 90)</label>
+      <label><input type="checkbox" id="cvmulti"> só códigos CBO 94 com mais de um destino</label>
+      <button id="cvcsv">Baixar CSV filtrado</button>
+    </div>
+    <div class="note" id="cvn"></div>
+    <table><thead><tr><th>CBO 94</th><th>CBO 2002</th><th>Ocupação CBO 2002</th><th>Tábua</th></tr></thead><tbody id="cvb"></tbody></table>`;
+  let cur = [];
+  const draw = () => {
+    const q = $('#cvq').value.trim();
+    const qc = q.replace(/[\s.\-\/]/g, '').toUpperCase();
+    const toks = norm(q).split(/\s+/).filter(Boolean);
+    const w90 = $('#cv90').checked, multi = $('#cvmulti').checked;
+    cur = D.conv.filter(([a, b, pg]) => {
+      if (!w90 && !pg) return false;
+      if (multi && by94[a].filter(x => w90 || x[1]).length < 2) return false;
+      if (!q) return true;
+      if (qc && (a.startsWith(qc) || b.startsWith(qc))) return true;
+      const t = norm(D.oc[b] || ''); return toks.every(x => t.includes(x));
+    }).sort((x, y) => x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]));
+    const LIM = 1500;
+    let prev = null;
+    $('#cvb').innerHTML = cur.slice(0, LIM).map(([a, b, pg]) => {
+      const g = a !== prev; prev = a;
+      return `<tr${g ? ' class="grp"' : ''}><td class="c">${g ? `<a href="${link({c94: a, v: ''})}">${esc(a)}</a>` : ''}</td>
+        <td class="c">${D.oc[b] ? `<a href="${link({c: b, v: ''})}">${fmt(b)}</a>` : fmt(b)}</td>
+        <td>${D.oc[b] ? hl(D.oc[b], qc && /^[0-9X]/.test(qc) ? [] : toks) : '<span class="tag na">não consta na estrutura atual</span>'}</td>
+        <td>${pg ? '<span class="tag pg">Público geral</span>' : '<span class="tag um">Usuário médio (90)</span>'}</td></tr>`;
+    }).join('');
+    $('#cvn').textContent = `${nf(cur.length)} linhas${cur.length > LIM ? ` (exibindo as primeiras ${nf(LIM)} — use o filtro)` : ''}`;
+  };
+  let t; $('#cvq').addEventListener('input', () => { clearTimeout(t); t = setTimeout(draw, 120); });
+  $('#cv90').onchange = draw; $('#cvmulti').onchange = draw;
+  $('#cvcsv').onclick = () => {
+    const lines = ['CBO94;CBO2002;OCUPACAO_CBO2002;TABUA'].concat(cur.map(([a, b, pg]) => [a, b, (D.oc[b] || '').replace(/;/g, ','), pg ? 'PUBLICO GERAL' : 'USUARIO MEDIO'].join(';')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'conversao_cbo94_cbo2002.csv'; a.click();
+  };
+  draw();
+}
+
+function renderHome(){
+  const nSin = Object.values(D.sin).reduce((s, v) => s + v.length, 0);
+  const nAt = Object.values(D.perf).reduce((s, p) => s + p.t.length, 0);
+  $('#main').innerHTML = `<h2>Classificação Brasileira de Ocupações — CBO 2002</h2>
+    <p class="note">Consulta offline da estrutura da CBO, sinônimos, perfil ocupacional e tábuas de conversão CBO 94 → CBO 2002.</p>
+    <div class="stats">
+      <div class="stat"><b>${Object.keys(D.gg).length}</b><span>grandes grupos</span></div>
+      <div class="stat"><b>${Object.keys(D.sgp).length}</b><span>subgrupos principais</span></div>
+      <div class="stat"><b>${Object.keys(D.sg).length}</b><span>subgrupos</span></div>
+      <div class="stat"><b>${nf(Object.keys(D.fam).length)}</b><span>famílias</span></div>
+      <div class="stat"><b>${nf(Object.keys(D.oc).length)}</b><span>ocupações</span></div>
+      <div class="stat"><b>${nf(nSin)}</b><span>sinônimos</span></div>
+      <div class="stat"><b>${nf(nAt)}</b><span>atividades (perfil)</span></div>
+      <div class="stat"><b>${nf(Object.keys(by94).length)}</b><span>códigos CBO 94 convertidos</span></div>
+    </div>
+    <div class="ggs">${Object.keys(D.gg).map(g => `<a class="gg" href="${link({c: g})}"><span class="bigcode">${g}</span><div>${esc(D.gg[g])}</div><span>${nf(nOcc[g])} ocupações · ${kids[g].length} subgrupos principais</span></a>`).join('')}</div>
+    <div class="card" style="margin-top:20px"><h3>Como pesquisar</h3>
+      <ul class="list">
+        <li><b>Por código</b>: <kbd>7152-05</kbd>, <kbd>715205</kbd> ou só o começo (<kbd>7152</kbd>, <kbd>71</kbd>) — lista grupos, famílias e ocupações daquele ramo.</li>
+        <li><b>Código CBO 94</b>: <kbd>X4010</kbd>, <kbd>9-51.10</kbd> ou <kbd>95110</kbd> — mostra a conversão para a CBO 2002.</li>
+        <li><b>Por nome</b>: <kbd>pedreiro</kbd>, <kbd>motorista caminhão</kbd> — busca nos títulos e nos sinônimos, ignorando acentos; todas as palavras precisam aparecer.</li>
+        <li><b>Nas atividades</b>: marque a opção ao lado da busca para procurar no texto do perfil ocupacional (ex.: <kbd>soldar</kbd>, <kbd>agrotóxico</kbd>, <kbd>ruído</kbd>).</li>
+        <li>Pressione <kbd>Enter</kbd> para abrir o primeiro resultado e <kbd>/</kbd> para voltar à busca. Os endereços (#…) podem ser salvos como favoritos.</li>
+      </ul></div>
+    <div class="card"><h3>Agentes nocivos — triagem</h3>
+      <p style="margin:0">Cada ficha de ocupação traz os <b>indícios de agentes nocivos</b> (NR-15: ruído, calor, frio, umidade, radiações, vibração, pressão, agentes biológicos e químicos; e eletricidade) encontrados nas atividades e no título/sinônimos, com a base normativa (anexo da NR-15 e itens dos Decretos 53.831/64, 83.080/79, 2.172/97 e 3.048/99), e as possíveis <b>categorias profissionais</b> (até 28/04/1995). É uma ferramenta para saber <b>onde investigar</b>, não um enquadramento. Veja a aba <a href="#v=ag">Agentes nocivos</a>. Cada agente traz também as <b>normas do INSS</b> (IN 128/2022 e Portaria DIRBEN 991/2022) e a <b>jurisprudência</b> que amplia ou restringe o enquadramento, sempre com alerta. Os padrões de busca e esses textos ficam em <code>agentes.py</code>.</p></div>
+    <div class="card"><h3>Fontes (arquivos desta pasta)</h3>
+      <ul class="list">
+        <li><b>ESTRUTURA CBO</b> — Grande Grupo, Subgrupo Principal, Subgrupo, Família, Ocupação, Sinônimo e Perfil Ocupacional.</li>
+        <li><b>TABUA-CONVERSAO-CBO</b> (= PUBLICO GERAL.ZIP) — <span class="tag pg">Público geral</span> ${nf(D.conv.filter(x => x[2]).length)} correspondências CBO 94 → CBO 2002.</li>
+        <li><b>USUARIO MEDIO</b> — <span class="tag um">Usuário médio (90)</span> a mesma tábua acrescida dos códigos residuais terminados em 90 (${nf(D.conv.filter(x => !x[2]).length)} correspondências a mais).</li>
+      </ul></div>`;
+}
+
+
+/* ---------- agentes nocivos (triagem) ---------- */
+const AGI = {}; D.ag.forEach(a => AGI[a.id] = a);
+const LVN = {3: 'forte', 2: 'moderado', 1: 'fraco'};
+const lvTag = l => `<span class="lv lv${l}">${LVN[l]}</span>`;
+let showWeak = false; try { showWeak = localStorage.getItem('cbo_weak') === '1'; } catch (e) {}
+let lastAg = null;
+const _tagCache = {};
+function actTags(f){
+  if (_tagCache[f]) return _tagCache[f];
+  const m = {}; const fa = D.agf[f] || {};
+  for (const id in fa) for (const i of fa[id]) (m[i] = m[i] || []).push(id);
+  return _tagCache[f] = m;
+}
+function scoreOf(acts, tit){ const s = acts.length + (tit ? 3 : 0); return s >= 3 ? 3 : s; }
+function occAgents(c, only){
+  const f = c.slice(0, 4), mine = new Set(occActs(c));
+  const fa = D.agf[f] || {}, ta = D.agt[c] || {};
+  const out = [];
+  for (const a of D.ag){
+    if (only && a.id !== only) continue;
+    const acts = (fa[a.id] || []).filter(i => mine.has(i));
+    const tit = ta[a.id];
+    if (!acts.length && !tit) continue;
+    out.push({a, f, acts, tit, lvl: scoreOf(acts, tit), n: acts.length + (tit ? 3 : 0)});
+  }
+  return out.sort((x, y) => y.n - x.n);
+}
+function famAgents(f){
+  const fa = D.agf[f] || {}; const out = [];
+  for (const a of D.ag){
+    const acts = fa[a.id] || [];
+    const tits = (kids[f] || []).filter(o => (D.agt[o] || {})[a.id]).map(o => fmt(o) + ' ' + D.agt[o][a.id]);
+    if (!acts.length && !tits.length) continue;
+    const tit = tits.length ? tits.join('; ') : null;
+    out.push({a, f, acts, tit, lvl: scoreOf(acts, tit), n: acts.length + (tit ? 3 : 0)});
+  }
+  return out.sort((x, y) => y.n - x.n);
+}
+const KB = {amp: 'Ampliação judicial', res: 'Restrição', vin: 'Vinculante', con: 'Controvertido'};
+const admHTML = L => (L || []).map(x => `<div class="ax"><span class="bdg k-adm">INSS</span><b>${esc(x.f)}</b> — ${esc(x.x)}</div>`).join('');
+const jurHTML = L => (L || []).map(x => `<div class="jx k-${x.k}"><span class="bdg k-${x.k}">${KB[x.k]}</span><b>${esc(x.f)}</b> — ${esc(x.x)}<div class="al">⚠ ${esc(D.alerta[x.k])}${x.al ? ' ' + esc(x.al) : ''}</div></div>`).join('');
+function rulesHTML(o){
+  let h = '';
+  if (o.adm && o.adm.length) h += '<h4 class="sx">INSS — normas administrativas (como a autarquia decide)</h4>' + admHTML(o.adm);
+  if (o.jur && o.jur.length) h += '<h4 class="sx">Jurisprudência <span class="note">— cada item traz seu alerta; o INSS só aplica o que está marcado como vinculante</span></h4>' + jurHTML(o.jur);
+  return h;
+}
+const nRules = o => (o.adm || []).length + (o.jur || []).length;
+function genHTML(){
+  return `<details class="agrow"><summary><b>Regras gerais do INSS e jurisprudência</b> <span class="note">· permanência, EPI/EPC, chefes e serventes, rol exemplificativo (${nRules(D.gen)} itens)</span></summary><div class="agbody" style="padding-left:20px">${rulesHTML(D.gen)}</div></details>`;
+}
+const AUXNOTE = 'Auxiliar/ajudante — Portaria DIRBEN 991, art. 303: reconhecido até 28/04/1995 se comprovado o exercício nas mesmas condições e no mesmo ambiente de trabalho do profissional abrangido. Auxiliar e técnico de enfermagem estão dispensados dessa prova; atendente e ajudante de enfermagem não (§ 1º).';
+const AUXNOTE2 = 'Portaria DIRBEN 991, art. 303 § 2º: não é admitido o enquadramento do auxiliar ou ajudante quando a atividade exige formação específica (médico, dentista, farmacêutico, químico, engenheiro etc.). Só a via judicial, com prova da exposição.';
+const auxBdg = kind => kind === 'a' ? `<span class="bdg k-aux" title="${esc(AUXNOTE)}">art. 303</span>` : kind === 'n' ? `<span class="bdg k-res" title="${esc(AUXNOTE2)}">art. 303 § 2º</span>` : '';
+function catRow(k, via, kind, tit){
+  const n = nRules(k);
+  return `<tr${k.j ? ' class="jrow"' : ''}><td style="white-space:nowrap">${k.j ? `<span class="bdg k-${k.j}">${esc(k.d)}</span>` : esc(k.d)}</td><td class="c">${esc(k.c)}</td><td><b>${esc(k.n)}</b><div class="note">${esc(k.x)}</div>${k.obs ? `<div class="note" style="color:var(--warn)">${esc(k.obs)}</div>` : ''}${k.j ? `<div class="al">⚠ ${esc(k.al)}</div>` : ''}${kind === 'a' ? `<div class="al">${auxBdg(kind)}auxiliar/ajudante: exige prova das mesmas condições e ambiente do profissional (passe o mouse para detalhes)</div>` : kind === 'n' ? `<div class="al">${auxBdg(kind)}auxiliar/ajudante de profissão com formação específica: o INSS não admite o enquadramento</div>` : ''}${via && via !== tit ? `<div class="note">correspondência pelo sinônimo: <i>${esc(via)}</i></div>` : ''}${n ? `<details class="rx"><summary>normas do INSS e jurisprudência deste item (${n})</summary>${rulesHTML(k)}</details>` : ''}</td><td>${esc(k.t)} anos</td></tr>`;
+}
+function legalHTML(a){
+  return `<div><b>NR-15:</b> ${esc(a.nr15)} · <span class="note">avaliação ${esc(a.aval)}</span></div>
+    ${a.crit.map(t => `<blockquote class="lx">${esc(t)}</blockquote>`).join('')}
+    <div class="tw"><table style="margin-top:8px"><thead><tr><th>Decreto</th><th>Código</th><th>Item</th><th>Aplica-se</th><th>Tempo</th></tr></thead><tbody>
+    ${a.dec.map(d => `<tr><td style="white-space:nowrap">${esc(d.d)}</td><td class="c">${esc(d.c)}</td><td><b>${esc(d.n)}</b><div class="note">${esc(d.x)}</div></td><td class="note">${esc(d.p)}</td><td>${esc(d.t)} anos</td></tr>`).join('')}
+    </tbody></table></div>${rulesHTML(a)}`;
+}
+function agCard(list, label){
+  lastAg = [list, label];
+  const vis = list.filter(r => showWeak || r.lvl > 1);
+  const hidden = list.length - vis.length;
+  let h = `<div class="card" id="agcard"><h3>Indícios de agentes nocivos <span class="n">· triagem automática</span></h3>
+    <div class="disc">Indício não é enquadramento. A lista aponta o que <b>merece investigação</b> a partir das palavras das atividades da CBO e do título/sinônimos; a exposição efetiva depende de prova (PPP, LTCAT, laudo, perícia) e das regras de cada época. <b>Forte</b> = título/sinônimo típico ou 3+ atividades; <b>moderado</b> = 2 atividades; <b>fraco</b> = 1 atividade.</div>
+    <label class="note"><input type="checkbox" id="agweak"${showWeak ? ' checked' : ''}> mostrar indícios fracos${hidden ? ` (${hidden} oculto${hidden > 1 ? 's' : ''})` : ''}</label>`;
+  if (!vis.length) return h + `<div class="note" style="margin-top:8px">Nenhum indício ${hidden ? 'moderado ou forte ' : ''}para ${label}.</div>${genHTML()}</div>`;
+  for (const r of vis){
+    const P = D.perf[r.f];
+    const acts = r.acts.map(i => P.t[i]);
+    h += `<details class="agrow"><summary>${lvTag(r.lvl)} <b>${esc(r.a.nome)}</b> <span class="note">${esc(r.a.grupo)} · ${esc(r.a.nr15.split('—')[0].trim())}</span>
+      <span class="ev">${r.tit ? 'título/sinônimo: <i>' + esc(r.tit) + '</i>' + (acts.length ? ' · ' : '') : ''}${acts.length ? acts.length + ' atividade' + (acts.length > 1 ? 's' : '') + ': ' + acts.slice(0, 3).map(t => esc(t[2])).join('; ') + (acts.length > 3 ? '…' : '') : ''}</span></summary>
+      <div class="agbody">${acts.length ? '<b>Atividades que geraram o indício</b><ul>' + acts.map(t => `<li><span class="code">${esc(t[0])}.${esc(t[1])}</span>${esc(t[2])}</li>`).join('') + '</ul>' : ''}
+      ${legalHTML(r.a)}
+      <p><a href="${link({v: 'ag', a: r.a.id, c: ''})}">Ver todas as ocupações com indício de ${esc(r.a.nome.toLowerCase())} →</a></p></div></details>`;
+  }
+  return h + genHTML() + '</div>';
+}
+function catCard(c){
+  const m = D.catm[c]; if (!m) return '';
+  return `<div class="card"><h3>Categoria profissional <span class="n">· até 28/04/1995 · correspondência pelo nome</span></h3>
+    <div class="disc">Até 28/04/1995 (Lei 9.032/95) o tempo especial podia ser reconhecido pela profissão, sem prova de exposição. A correspondência abaixo é feita pelo nome da ocupação e sinônimos. O INSS exige que a função conste da CTPS de forma <b>literal</b> e não admite analogia (Portaria DIRBEN 991, arts. 298 § 3º e 300, III); não basta o código CBO do CNIS (art. 300, I, c). Linhas com fundo amarelo são <b>equiparações só jurisprudenciais</b>, cada uma com seu alerta.</div>
+    <div class="tw"><table><thead><tr><th>Decreto</th><th>Código</th><th>Item</th><th>Tempo</th></tr></thead><tbody>
+    ${m.map(([i, via, kind]) => catRow(D.cat[i], via, kind, D.oc[c])).join('')}
+    </tbody></table></div>
+    <details class="agrow"><summary><b>Regras do INSS e jurisprudência sobre categoria profissional</b> <span class="note">· CTPS literal, analogia, auxiliar/ajudante (${nRules(D.catgen)} itens)</span></summary><div class="agbody" style="padding-left:20px">${rulesHTML(D.catgen)}</div></details></div>`;
+}
+function wireAg(){
+  const w = $('#agweak'); if (!w) return;
+  w.addEventListener('change', () => {
+    showWeak = w.checked; try { localStorage.setItem('cbo_weak', showWeak ? '1' : '0'); } catch (e) {}
+    const card = $('#agcard'); if (card && lastAg){ card.outerHTML = agCard(...lastAg); wireAg(); }
+  });
+}
+function agChips(cur){
+  const groups = {};
+  for (const a of D.ag) (groups[a.grupo] = groups[a.grupo] || []).push(a);
+  return '<div class="agchips">' + Object.keys(groups).map(g => `<span class="g">${esc(g)}</span>` + groups[g].map(a => `<a href="${link({v: 'ag', a: a.id, c: ''})}"${a.id === cur ? ' class="on"' : ''}>${esc(a.nome)}</a>`).join('')).join('') +
+    `<span class="g">Até 1995</span><a href="${link({v: 'cat', a: '', c: ''})}"${S.v === 'cat' ? ' class="on"' : ''}>Categoria profissional</a></div>`;
+}
+const _agAll = {};
+function agAll(id){
+  if (_agAll[id]) return _agAll[id];
+  const out = [];
+  for (const c of Object.keys(D.oc)){ const r = occAgents(c, id)[0]; if (r) out.push({c, ...r}); }
+  out.sort((x, y) => y.n - x.n || x.c.localeCompare(y.c));
+  return _agAll[id] = out;
+}
+function renderAg(id){
+  const M = $('#main'); const a = AGI[id];
+  let h = `<div class="lvl">Triagem</div><h2>Agentes nocivos</h2>
+    <p class="note">Escolha um agente para ver a base normativa (NR-15 e quadros previdenciários) e as ocupações da CBO em que há indício de exposição.</p>` + agChips(id);
+  if (!a){
+    h += `<div class="disc">Indício não é enquadramento: a triagem procura palavras típicas de cada agente nas atividades do perfil ocupacional e nos títulos/sinônimos. Serve para apontar onde investigar (PPP, LTCAT, perícia, prova emprestada).</div>
+      <table><thead><tr><th>Agente</th><th>Grupo</th><th>NR-15</th><th>Forte</th><th>Moderado</th><th>Fraco</th></tr></thead><tbody>
+      ${D.ag.map(x => { const L = agAll(x.id); const c = l => L.filter(r => r.lvl === l).length;
+        return `<tr><td><a href="${link({v: 'ag', a: x.id})}">${esc(x.nome)}</a></td><td class="note">${esc(x.grupo)}</td><td class="note">${esc(x.nr15.split('—')[0].trim())}</td><td>${c(3)}</td><td>${c(2)}</td><td class="note">${c(1)}</td></tr>`; }).join('')}
+      </tbody></table><p class="note">Contagem por ocupação (CBO 2002, 6 dígitos).</p>${genHTML()}`;
+    M.innerHTML = h; return;
+  }
+  h += `<div class="card"><h3>${esc(a.nome)} <span class="n">· ${esc(a.grupo)}</span></h3>${legalHTML(a)}${genHTML()}</div>
+    <div class="pfbar"><select id="agl"><option value="3">só fortes</option><option value="2" selected>fortes e moderados</option><option value="1">todos (inclui fracos)</option></select>
+      <input type="search" id="agq" placeholder="Filtrar ocupação ou família…"></div>
+    <div class="note" id="agn"></div>
+    <table><thead><tr><th>CBO</th><th>Ocupação</th><th>Nível</th><th>Evidência</th></tr></thead><tbody id="agb"></tbody></table>`;
+  M.innerHTML = h;
+  const L = agAll(id);
+  const draw = () => {
+    const min = +$('#agl').value; const toks = norm($('#agq').value.trim()).split(/\s+/).map(t => /^[\d.\-\/]+$/.test(t) ? t.replace(/[.\-\/]/g, '') : t).filter(Boolean);
+    const rows = L.filter(r => r.lvl >= min && (!toks.length || toks.every(t => norm(D.oc[r.c] + ' ' + D.fam[r.f] + ' ' + r.c).includes(t))));
+    $('#agn').textContent = `${nf(rows.length)} ocupações`;
+    $('#agb').innerHTML = rows.slice(0, 800).map(r => { const P = D.perf[r.f];
+      return `<tr><td class="c"><a href="${link({c: r.c, v: '', a: ''})}">${fmt(r.c)}</a></td><td>${esc(D.oc[r.c])}<div class="note">${r.f} ${esc(D.fam[r.f])}</div></td><td>${lvTag(r.lvl)}</td>
+        <td class="note">${r.tit ? 'título/sinônimo: <i>' + esc(r.tit) + '</i><br>' : ''}${r.acts.length ? r.acts.length + ' ativ.: ' + r.acts.slice(0, 2).map(i => esc(P.t[i][2])).join('; ') + (r.acts.length > 2 ? '…' : '') : ''}</td></tr>`; }).join('');
+  };
+  $('#agl').onchange = draw; let t; $('#agq').addEventListener('input', () => { clearTimeout(t); t = setTimeout(draw, 120); });
+  draw();
+}
+function renderCat(){
+  const M = $('#main');
+  const byCat = D.cat.map(() => []);
+  for (const o in D.catm) for (const [i, via, kind] of D.catm[o]) byCat[i].push([o, via, kind]);
+  let h = `<div class="lvl">Até 28/04/1995</div><h2>Categoria profissional</h2>` + agChips('') +
+    `<div class="disc">Enquadramento por categoria profissional (Decreto 53.831/64, código 2.0.0, e Decreto 83.080/79, Anexo II), admitido até 28/04/1995. A correspondência com a CBO 2002 é feita pelo nome da ocupação e sinônimos — a nomenclatura dos decretos é antiga e a lista é indicativa. Os itens marcados <span class="bdg k-amp">Jurisprudência</span> ou <span class="bdg k-con">Jurisprudência</span> (controvertida) são equiparações feitas pelos tribunais, que o INSS não aplica; ocupações marcadas <span class="bdg k-aux">art. 303</span> são auxiliares/ajudantes (Portaria DIRBEN 991, art. 303).</div>
+    <div class="card">${rulesHTML(D.catgen)}</div>
+    <div class="pfbar"><input type="search" id="ctq" placeholder="Filtrar item ou ocupação…"></div><div id="ctb"></div>`;
+  M.innerHTML = h;
+  const draw = () => {
+    const toks = norm($('#ctq').value.trim()).split(/\s+/).filter(Boolean);
+    const ok = s => !toks.length || toks.every(t => norm(s).includes(t));
+    $('#ctb').innerHTML = D.cat.map((k, i) => {
+      const occs = byCat[i];
+      const head = k.d + ' ' + k.c + ' ' + k.n + ' ' + k.x;
+      const shown = ok(head) ? occs : occs.filter(([o]) => ok(D.oc[o] + ' ' + o));
+      if (!ok(head) && !shown.length) return '';
+      return `<details class="agrow"${toks.length ? ' open' : ''}><summary><span class="code">${esc(k.c)}</span>${k.j ? `<span class="bdg k-${k.j}">Jurisprudência</span>` : ''}<b>${esc(k.n)}</b> <span class="note">${esc(k.d)} · ${esc(k.t)} anos · ${occs.length} ocupações${nRules(k) ? ' · ' + nRules(k) + ' normas/precedentes' : ''}</span></summary>
+        <div class="agbody" style="padding-left:20px"><div class="note">${esc(k.x)}</div>${k.obs ? `<div class="note" style="color:var(--warn)">${esc(k.obs)}</div>` : ''}${k.j ? `<div class="al">⚠ ${esc(k.al)}</div>` : ''}${rulesHTML(k)}
+        <ul>${shown.map(([o, via, kind]) => `<li><span class="code">${fmt(o)}</span><a href="${link({c: o, v: '', a: ''})}">${esc(D.oc[o])}</a>${via !== D.oc[o] ? ` <span class="note">(sinônimo: ${esc(via)})</span>` : ''}${kind ? ' ' + auxBdg(kind) : ''}</li>`).join('') || '<li class="note">nenhuma ocupação correspondente</li>'}</ul></div></details>`;
+    }).join('');
+  };
+  let t; $('#ctq').addEventListener('input', () => { clearTimeout(t); t = setTimeout(draw, 120); });
+  draw();
+}
+
+/* ---------- eventos globais ---------- */
+let qt;
+$('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => go({q: $('#q').value.trim()}, true), 150); });
+$('#q').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ clearTimeout(qt); go({q: $('#q').value.trim()}, true); const f = $('#side .res'); if (f) location.hash = f.getAttribute('href'); }
+  if (e.key === 'Escape'){ $('#q').value = ''; go({q: ''}, true); }
+});
+$('#qat').addEventListener('change', () => go({at: $('#qat').checked}, true));
+$('#tab-home').addEventListener('click', e => { e.preventDefault(); go({v: '', a: '', c: '', c94: '', f: ''}); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); $('#q').focus(); $('#q').select(); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const txt = b.getAttribute('data-copy');
+  const done = () => { const t = $('#toast'); t.textContent = 'Copiado: ' + txt; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600); };
+  if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(txt).then(done, () => fallback());
+  else fallback();
+  function fallback(){ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+});
+const _pr = [];
+addEventListener('beforeprint', () => document.querySelectorAll('details:not([open])').forEach(d => { d.open = true; _pr.push(d); }));
+addEventListener('afterprint', () => { _pr.splice(0).forEach(d => d.open = false); });
+route();
+</script>
+</body>
+</html>
