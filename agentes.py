@@ -547,9 +547,11 @@ _ag('umidade', sub=[('atv', r'\bmangue', r'\bmangues?\b')])
 _ag('calor', sub=[('atv', r'vazamento d[oe]', r'vazamento d[oe] (metal|aco|gusa|ferro|vidro)')],
     neg=r'estufas? (de|para) (secagem de vidrarias|laboratorio|esterilizac)')
 # cozinha: a CBO descreve o fogão/forno pelo verbo ("métodos de cocção", "cozinhar", "fritar", "assar", "grelhar");
-# fica de fora o mero "aquecer alimentos" (micro-ondas, carro térmico) e o controle de processo industrial
+# fica de fora o controle de processo industrial
 _ag('calor', atv=r'\bcoccao|\bcozinhar alimentos|\bfritar\b|\bassar\b|\bgrelhar\b',
     neg=r'indice de coccao|processos de triturac')
+# copa e salão: aquecer e finalizar alimentos, réchaud, flambar, esterilizar utensílios (copeiro de hospital, garçom, lanchonete)
+_ag('calor', atv=r'aquecer alimentos|ponto de cozimento|rechaud|flambar|esterilizar instrumentos')
 # "sorvete" não indica exposição ao frio (preparar sorvete em lanchonete, vender sorvete)
 _ag('frio', sub=[('atv', r'resfriad|resfriament|tunel', r'camaras? de resfriamento|tunel'),
                  ('atv', r'|\bgelo\b|', r'|fabricacao de gelo|'),
