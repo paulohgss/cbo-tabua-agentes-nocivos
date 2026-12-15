@@ -701,7 +701,7 @@ function agCard(list, label){
   const vis = list.filter(r => showWeak || r.lvl > 1);
   const hidden = list.length - vis.length;
   let h = `<div class="card" id="agcard"><h3>Indícios de agentes nocivos <span class="n">· triagem automática</span></h3>
-    <div class="disc">Indício não é enquadramento. A lista aponta o que <b>merece investigação</b> a partir das palavras das atividades da CBO e do título/sinônimos; a exposição efetiva depende de prova (PPP, LTCAT, laudo, perícia) e das regras de cada época. <b>Forte</b> = título/sinônimo típico ou 3+ atividades; <b>moderado</b> = 2 atividades; <b>fraco</b> = 1 atividade.</div>
+    <div class="disc">Indício não é enquadramento. A lista aponta o que <b>merece investigação</b> a partir das palavras das atividades da CBO e do título/sinônimos; a exposição efetiva depende de prova (PPP, LTCAT, laudo, perícia) e das regras de cada época. <b>Forte</b> = título/sinônimo típico ou 3+ atividades; <b>moderado</b> = 2 atividades; <b>fraco</b> = 1 atividade. A <b>ausência</b> de indício também não exclui a exposição: a CBO descreve a ocupação em geral, não o posto de trabalho; quem mostra o ambiente real é o PPP, o LTCAT ou a perícia.</div>
     <label class="note"><input type="checkbox" id="agweak"${showWeak ? ' checked' : ''}> mostrar indícios fracos${hidden ? ` (${hidden} oculto${hidden > 1 ? 's' : ''})` : ''}</label>`;
   if (!vis.length) return h + `<div class="note" style="margin-top:8px">Nenhum indício ${hidden ? 'moderado ou forte ' : ''}para ${label}.</div>${genHTML()}</div>`;
   for (const r of vis){
@@ -825,7 +825,7 @@ document.addEventListener('click', e => {
    Especificação: https://webmachinelearning.github.io/webmcp/ (rascunho W3C).
    Só registra se o navegador oferecer document.modelContext (ou o antigo navigator.modelContext).
    Todas as ferramentas são somente leitura e usam os dados já carregados nesta página. */
-const AVISO = 'Triagem automática pelo texto da CBO: indício não é enquadramento. A exposição depende de prova (PPP, LTCAT, laudo, perícia) e das regras de cada época. Confira o texto integral das normas e precedentes antes de citar. Não é assessoria jurídica.';
+const AVISO = 'Triagem automática pelo texto da CBO: indício não é enquadramento, e a ausência de indício não exclui a exposição. A exposição depende de prova (PPP, LTCAT, laudo, perícia) e das regras de cada época. Confira o texto integral das normas e precedentes antes de citar. Não é assessoria jurídica.';
 const SITE = 'https://paulohgss.github.io/cbo-tabua-agentes-nocivos/';
 const codeOf = s => String(s || '').replace(/[\s.\-\/]/g, '').toUpperCase();
 const jurOut = L => (L || []).map(x => ({fonte: x.f, tese: x.x, tipo: KB[x.k], alerta: [D.alerta[x.k], x.al].filter(Boolean).join(' ')}));

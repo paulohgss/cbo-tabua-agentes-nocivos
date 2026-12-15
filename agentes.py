@@ -546,10 +546,16 @@ def _ag(i, atv=None, tit=None, neg=None, tneg=None, sub=()):
 _ag('umidade', sub=[('atv', r'\bmangue', r'\bmangues?\b')])
 _ag('calor', sub=[('atv', r'vazamento d[oe]', r'vazamento d[oe] (metal|aco|gusa|ferro|vidro)')],
     neg=r'estufas? (de|para) (secagem de vidrarias|laboratorio|esterilizac)')
+# cozinha: a CBO descreve o fogão/forno pelo verbo ("métodos de cocção", "cozinhar", "fritar", "assar", "grelhar");
+# fica de fora o mero "aquecer alimentos" (micro-ondas, carro térmico) e o controle de processo industrial
+_ag('calor', atv=r'\bcoccao|\bcozinhar alimentos|\bfritar\b|\bassar\b|\bgrelhar\b',
+    neg=r'indice de coccao|processos de triturac')
+# "sorvete" não indica exposição ao frio (preparar sorvete em lanchonete, vender sorvete)
 _ag('frio', sub=[('atv', r'resfriad|resfriament|tunel', r'camaras? de resfriamento|tunel'),
                  ('atv', r'|\bgelo\b|', r'|fabricacao de gelo|'),
-                 ('atv', r'|refrigerac|refrigerad|', r'|')],
-    tit=r'desossador|magarefe|abatedor|\bfrigorifico', tneg=r'madeira|florestal')
+                 ('atv', r'|refrigerac|refrigerad|', r'|'),
+                 ('atv', r'|\bsorvete', r'')],
+    tit=r'desossador|magarefe|abatedor|\bfrigorifico', tneg=r'madeira|florestal|\(comercio')
 _ag('hidrocarb', sub=[('atv', r'|\bgraxas?\b|lubrific|', r'|'), ('atv', r'|\bpneus?\b|', r'|'),
                       ('tit', r'|impressor|', r'|\bimpressor(?!a)|'),
                       ('tit', r'|plataforma|', r'|plataforma (de petroleo|maritima)|plataformista|')],
